@@ -15,6 +15,8 @@ DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 DESKTOP_DIR="$DATA_HOME/applications"
 ICON_SVG_DIR="$DATA_HOME/icons/hicolor/scalable/apps"
 ICON_PNG_DIR="$DATA_HOME/icons/hicolor/256x256/apps"
+# 备用配置位置（程序目录不可写时使用）
+FALLBACK_CONFIG_FILE="$HOME/.config/llama-runner/config.json"
 
 info() { printf '\033[1;34m[Llama.Runner]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[Llama.Runner]\033[0m %s\n' "$*"; }
@@ -43,7 +45,8 @@ if [ "$UNINSTALL" -eq 1 ]; then
   rm -rf "$INSTALL_DIR"
   command -v update-desktop-database >/dev/null 2>&1 && \
     update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
-  info "已卸载完成（配置文件保留在 $INSTALL_DIR 之外的用户目录）"
+  info "已卸载完成"
+  echo "  如需同时删除用户配置：rm -f $FALLBACK_CONFIG_FILE"
   exit 0
 fi
 
@@ -81,7 +84,7 @@ Name=Llama.Runner
 Name[zh_CN]=Llama.Runner 推理服务管理器
 Comment=llama.cpp llama-server graphical manager
 Comment[zh_CN]=llama.cpp llama-server 图形化管理工具
-Exec=$INSTALL_DIR/run.sh
+Exec="$INSTALL_DIR/run.sh"
 Icon=$APP_NAME
 Terminal=false
 Categories=Development;Utility;
@@ -92,15 +95,19 @@ EOF
 chmod +x "$DESKTOP_DIR/$APP_NAME.desktop"
 
 # ── 图标 ────────────────────────────────────────────────────────────────
-cp -f "$SCRIPT_DIR/icons/logo.svg" "$ICON_SVG_DIR/$APP_NAME.svg"
-if command -v rsvg-convert >/dev/null 2>&1; then
-  rsvg-convert -w 256 -h 256 "$SCRIPT_DIR/icons/logo.svg" -o "$ICON_PNG_DIR/$APP_NAME.png" && \
-    info "已生成 PNG 图标"
-elif command -v convert >/dev/null 2>&1; then
-  convert -background none -resize 256x256 "$SCRIPT_DIR/icons/logo.svg" "$ICON_PNG_DIR/$APP_NAME.png" && \
-    info "已生成 PNG 图标"
+if [ -f "$SCRIPT_DIR/icons/logo.svg" ]; then
+  cp -f "$SCRIPT_DIR/icons/logo.svg" "$ICON_SVG_DIR/$APP_NAME.svg"
+  if command -v rsvg-convert >/dev/null 2>&1; then
+    rsvg-convert -w 256 -h 256 "$SCRIPT_DIR/icons/logo.svg" -o "$ICON_PNG_DIR/$APP_NAME.png" && \
+      info "已生成 PNG 图标"
+  elif command -v convert >/dev/null 2>&1; then
+    convert -background none -resize 256x256 "$SCRIPT_DIR/icons/logo.svg" "$ICON_PNG_DIR/$APP_NAME.png" && \
+      info "已生成 PNG 图标"
+  else
+    warn "未找到 rsvg-convert / ImageMagick，仅安装 SVG 图标（不影响使用）"
+  fi
 else
-  warn "未找到 rsvg-convert / ImageMagick，仅安装 SVG 图标（不影响使用）"
+  warn "未找到 icons/logo.svg，跳过图标安装（不影响使用）"
 fi
 
 command -v update-desktop-database >/dev/null 2>&1 && \
