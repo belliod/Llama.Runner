@@ -1,0 +1,3 @@
+# Llama.Runner 依赖
+# 官方文档：https://doc.qt.io/qtforpython-6/
+PySide6>=6.5

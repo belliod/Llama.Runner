@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Llama.Runner
+Name[zh_CN]=Llama.Runner 推理服务管理器
+Comment=llama.cpp llama-server graphical manager
+Comment[zh_CN]=llama.cpp llama-server 图形化管理工具
+Exec=llama-runner
+Icon=llama-runner
+Terminal=false
+Categories=Development;Utility;
+Keywords=llama;llama.cpp;gguf;ai;llm;server;
+StartupNotify=true
+StartupWMClass=Llama.Runner
